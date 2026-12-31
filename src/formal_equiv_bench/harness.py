@@ -235,7 +235,7 @@ def _merge_expected(items, expected_path) -> list[dict]:
         if "expected" in entry:
             item["expected"] = entry["expected"]
         if "witness" in entry:
-            # Retained on the scored copy for FALSE ground-truth presence;
+            # Retained on the scored copy for refuted ground-truth presence;
             # _StripBackend ensures the backend never receives it.
             item["witness"] = entry["witness"]
     return scored
@@ -338,10 +338,10 @@ def _markdown_summary(report) -> str:
         ("Abstention", _pct(abstention)),
         ("Median Latency (s)", f"{latency['median']:.2f}"),
         ("Total Tokens", report["total_tokens"]),
-        ("Soundness FALSE->TRUE", errors["false_true"]),
-        ("Soundness FALSE->FALSE(invalid)", errors["false_false"]),
+        ("Soundness (refuted->verified)", errors["false_true"]),
+        ("Soundness (verified->refuted)", errors["false_false"]),
         ("Invalid Witness", errors["invalid_witness"]),
-        ("TRUE w/o Proof", errors["true_without_proof"]),
+        ("Verified w/o Proof", errors["true_without_proof"]),
     ]
 
     def _level_row(label, stats):
@@ -458,7 +458,7 @@ def _witness_problems(items) -> list[str]:
                     + (f": {message}" if message else "")
                 )
         elif not item.get("witness"):
-            problems.append(f"{item_id}: FALSE item has no witness")
+            problems.append(f"{item_id}: refuted item has no witness")
     return problems
 
 
@@ -536,7 +536,9 @@ def _cmd_validate(args) -> int:
         n_true = expected_values.count("TRUE")
         n_false = expected_values.count("FALSE")
         if n_true != n_false:
-            problems.append(f"unbalanced dataset: TRUE={n_true} FALSE={n_false}")
+            problems.append(
+                f"unbalanced dataset: verified={n_true} refuted={n_false}"
+            )
     problems += _witness_problems(items)
     if args.check_leakage:
         for item in items:
