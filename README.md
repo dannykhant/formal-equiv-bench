@@ -20,6 +20,8 @@ src/formal_equiv_bench/
 data/            core_dev.jsonl (labelled), core_test.jsonl + core_test_expected.jsonl
                  (held-out; labels stripped), manifest.json (hashes, dropped/quarantined)
 data/sources/    curated_pairs.jsonl (vendored raw curated input used to rebuild data/)
+docs/test-cases.md   catalog of all 146 dataset items: signatures, preconditions,
+                 code diffs, dev witnesses (test labels held out)
 schema/          task.schema.json (JSON Schema for items)
 tests/           pytest suite (synthetic items; no data/ files needed)
 scripts/build_dataset.py   deterministic dataset construction from the vendored
@@ -71,13 +73,61 @@ released files, run
 `uv run python scripts/build_dataset.py --out-dir results/rebuild-check` and
 compare the generated files with `data/`.
 
-`evaluate` and `baselines` accept a repeatable `--level LEVEL` filter
-(first tag per item; repeated and comma-separated values accumulate rather
-than overwrite, e.g. `--level L0 --level L1`).
+`evaluate` and `baselines` also accept a `--level` filter (see
+[Levels](#levels)).
 `evaluate` writes the machine-readable JSON report to `--out` (or stdout)
 and prints a human-readable Markdown summary table to stdout.
 Bad-schema datasets exit with code 2; `validate` exits 1 if any problem
 is found.
+
+## Levels
+
+Every item carries a `tags` list whose first entry (`tags[0]`) is its
+**level**. Levels are grouping labels assigned when the curated pairs were
+created and preserved by the dataset builder; there is no finer formal
+criterion in this repo, so treat a level purely as the group an item is
+reported under. The built-in smoke pairs illustrate the rough progression:
+`L0` scalar control flow (clamp), `L1` a loop over a list (sum), `L2`
+conditional aggregation over a list (count positives), and `L3`
+deduplication/state (unique count). Curated HumanEval-derived rows use
+`L2a`/`L2b` sub-labels within `L2` (their exact assignment comes from
+curation upstream of this repo).
+
+Item counts per level in the released dataset:
+
+| Level | dev | test | core |
+|---|---:|---:|---:|
+| `L0` | 24 | 21 | 45 |
+| `L1` | 15 | 14 | 29 |
+| `L2` | 0 | 2 | 2 |
+| `L2a` | 23 | 25 | 48 |
+| `L2b` | 7 | 9 | 16 |
+| `L3` | 3 | 3 | 6 |
+| **Total** | **72** | **74** | **146** |
+
+(`L2` has no dev items: its only two items, the built-in smoke pair, landed
+in the test split.)
+
+Levels are used in three places:
+
+- **Reports.** `evaluate` reports recall/unknown-rate per level in the
+  `per_level` JSON object, and its console summary prints a *By level*
+  table with one row per level present plus a `total` row.
+- **Filtering.** `evaluate` and `baselines` accept `--level LEVEL` to score
+  only items whose first tag matches. The flag is repeatable and values
+  accumulate instead of overwriting — `--level L0 --level L1` and
+  `--level L0,L1` are equivalent:
+
+  ```sh
+  uv run formal-equiv-bench evaluate \
+    --dataset data/core_dev.jsonl --backend probe \
+    --level L0 --level L1 --out results/probe-l0-l1.json
+  ```
+
+  Filtering happens in memory after the whole dataset is validated; the
+  dataset files are never modified, and selecting a level with no items
+  yields a `total: 0` report. `validate` has no `--level` filter: it always
+  checks the whole file (manifest counts are whole-file).
 
 ## Verdict semantics
 
@@ -100,7 +150,8 @@ is found.
 - **`unknown_rate`**: share of UNKNOWN verdicts.
 - **`decided_accuracy`**: correct share among decided (non-UNKNOWN) verdicts.
 - **Latency/tokens**: median and p95 of per-item `latency_sec`; total tokens.
-- **`per_level`**: the above recalls/unknown rate split by first tag.
+- **`per_level`**: the above recalls/unknown rate split by level (first
+  tag; see [Levels](#levels)).
 
 ## Limitations
 
