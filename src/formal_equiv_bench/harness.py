@@ -344,22 +344,22 @@ def _markdown_summary(report) -> str:
         ("Verified w/o Proof", errors["true_without_proof"]),
     ]
 
-    def _level_row(label, stats):
-        return [
-            label,
-            stats["total"],
-            stats.get("verified", 0),
-            stats.get("refuted", 0),
-            stats.get("abstained", 0),
-            _pct(stats.get("solve_rate", 0.0)),
-            _pct(stats.get("precision", 0.0)),
-            _pct(stats.get("verification_recall", stats.get("true_recall", 0.0))),
-            _pct(stats.get("refutation_recall", stats.get("false_recall", 0.0))),
-            _f3(stats.get("f1", 0.0)),
-        ]
+    def _level_stats_dict(label, stats):
+        return {
+            "label": label,
+            "Total": stats["total"],
+            "Verified": stats.get("verified", 0),
+            "Refuted": stats.get("refuted", 0),
+            "Abstained": stats.get("abstained", 0),
+            "Solve Rate": _pct(stats.get("solve_rate", 0.0)),
+            "Precision": _pct(stats.get("precision", 0.0)),
+            "Verification Recall": _pct(stats.get("verification_recall", stats.get("true_recall", 0.0))),
+            "Refutation Recall": _pct(stats.get("refutation_recall", stats.get("false_recall", 0.0))),
+            "F1": _f3(stats.get("f1", 0.0)),
+        }
 
-    level_rows = [
-        _level_row(level, stats)
+    level_columns = [
+        _level_stats_dict(level, stats)
         for level, stats in sorted((report.get("per_level") or {}).items())
     ]
     total_stats = {
@@ -373,7 +373,18 @@ def _markdown_summary(report) -> str:
         "refutation_recall": refut_recall,
         "f1": f1,
     }
-    level_rows.append(_level_row("total", total_stats))
+    level_columns.append(_level_stats_dict("total", total_stats))
+
+    level_metric_names = [
+        "Total", "Verified", "Refuted", "Abstained",
+        "Solve Rate", "Precision", "Verification Recall", "Refutation Recall", "F1",
+    ]
+    level_headers = ["Metric"] + [col["label"] for col in level_columns]
+    level_rows = [
+        [name] + [col[name] for col in level_columns]
+        for name in level_metric_names
+    ]
+    level_aligns = ["left"] + ["right"] * len(level_columns)
 
     lines = [
         "# formal-equiv-bench evaluation",
@@ -382,14 +393,7 @@ def _markdown_summary(report) -> str:
         "",
         "## By level",
         "",
-        _markdown_table(
-            [
-                "level", "total", "verified", "refuted", "abstained",
-                "solve_rate", "precision", "verif_recall", "refut_recall", "f1",
-            ],
-            level_rows,
-            ["left", "right", "right", "right", "right", "right", "right", "right", "right", "right"],
-        ),
+        _markdown_table(level_headers, level_rows, level_aligns),
     ]
     return "\n".join(lines)
 

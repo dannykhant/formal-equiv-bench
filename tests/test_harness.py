@@ -250,14 +250,26 @@ def test_markdown_summary_splits_by_level_with_total_last():
         ln for ln in summary.split("## By level", 1)[1].splitlines()
         if ln.startswith("|")
     ]
+    headers = [cell.strip() for cell in level_lines[0].strip().strip("|").split("|")]
     rows = [
         [cell.strip() for cell in ln.strip().strip("|").split("|")]
         for ln in level_lines[2:]
     ]
-    assert [row[0] for row in rows] == ["L0", "L1", "total"]
-    assert rows[0] == ["L0", "2", "0", "0", "2", "0.0%", "0.0%", "0.0%", "0.0%", "0.000"]
-    assert rows[1] == ["L1", "1", "0", "1", "0", "100.0%", "100.0%", "0.0%", "100.0%", "1.000"]
-    assert rows[2] == ["total", "3", "0", "1", "2", "33.3%", "100.0%", "0.0%", "100.0%", "0.500"]
+    assert headers == ["Metric", "L0", "L1", "total"]
+    assert [row[0] for row in rows] == [
+        "Total", "Verified", "Refuted", "Abstained",
+        "Solve Rate", "Precision", "Verification Recall", "Refutation Recall", "F1",
+    ]
+    by_metric = {row[0]: row[1:] for row in rows}
+    assert by_metric["Total"] == ["2", "1", "3"]
+    assert by_metric["Verified"] == ["0", "0", "0"]
+    assert by_metric["Refuted"] == ["0", "1", "1"]
+    assert by_metric["Abstained"] == ["2", "0", "2"]
+    assert by_metric["Solve Rate"] == ["0.0%", "100.0%", "33.3%"]
+    assert by_metric["Precision"] == ["0.0%", "100.0%", "100.0%"]
+    assert by_metric["Verification Recall"] == ["0.0%", "0.0%", "0.0%"]
+    assert by_metric["Refutation Recall"] == ["0.0%", "100.0%", "100.0%"]
+    assert by_metric["F1"] == ["0.000", "1.000", "0.500"]
 
 
 def test_markdown_summary_pads_table_columns_evenly():
