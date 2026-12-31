@@ -241,7 +241,67 @@ def _merge_expected(items, expected_path) -> list[dict]:
     return scored
 
 
+# --- level filtering ---
+
+def _level_of(item) -> str:
+    """An item's level is its first tag (mirrors metrics' per-level grouping)."""
+    if isinstance(item, dict):
+        tags = item.get("tags")
+        if isinstance(tags, (list, tuple)) and tags:
+            return str(tags[0])
+    return "untagged"
+
+
+def _normalize_levels(values) -> list[str] | None:
+    """Flatten repeated/comma-separated ``--level`` values, preserving order.
+
+    Repeated flags accumulate rather than overwrite: ``--level L0 --level L1``
+    and ``--level L0,L1`` both yield ``["L0", "L1"]``.
+    """
+    if not values:
+        return None
+    levels: list[str] = []
+    for value in values:
+        for part in str(value).split(","):
+            part = part.strip()
+            if part and part not in levels:
+                levels.append(part)
+    return levels or None
+
+
+def _filter_by_level(items, levels) -> list[dict]:
+    """Return a new list with only the requested levels; inputs unchanged."""
+    if not levels:
+        return list(items)
+    wanted = set(levels)
+    return [item for item in items if _level_of(item) in wanted]
+
+
 # --- output helpers ---
+
+def _markdown_table(headers, rows, aligns) -> str:
+    """Render a Markdown table with every column padded to a uniform width."""
+    widths = [
+        max([len(str(header)), 3] + [len(str(row[i])) for row in rows])
+        for i, header in enumerate(headers)
+    ]
+
+    def fmt(cells) -> str:
+        parts = [
+            str(cell).rjust(widths[i]) if aligns[i] == "right"
+            else str(cell).ljust(widths[i])
+            for i, cell in enumerate(cells)
+        ]
+        return "| " + " | ".join(parts) + " |"
+
+    separator = [
+        "-" * (width - 1) + ":" if align == "right" else ":" + "-" * (width - 1)
+        for width, align in zip(widths, aligns)
+    ]
+    lines = [fmt(headers), "| " + " | ".join(separator) + " |"]
+    lines += [fmt(row) for row in rows]
+    return "\n".join(lines)
+
 
 def _markdown_summary(report) -> str:
     counts = report["counts"]
@@ -267,13 +327,36 @@ def _markdown_summary(report) -> str:
         ("latency_p95_sec", f"{latency['p95']:.6f}"),
         ("total_tokens", report["total_tokens"]),
     ]
+    level_rows = [
+        [
+            level,
+            stats["total"],
+            f"{stats['true_recall']:.4f}",
+            f"{stats['false_recall']:.4f}",
+            f"{stats['unknown_rate']:.4f}",
+        ]
+        for level, stats in sorted((report.get("per_level") or {}).items())
+    ]
+    level_rows.append([
+        "total",
+        counts["total"],
+        f"{report['true_recall']:.4f}",
+        f"{report['false_recall']:.4f}",
+        f"{report['unknown_rate']:.4f}",
+    ])
     lines = [
         "# formal-equiv-bench evaluation",
         "",
-        "| metric | value |",
-        "|---|---:|",
+        _markdown_table(["metric", "value"], rows, ["left", "right"]),
+        "",
+        "## By level",
+        "",
+        _markdown_table(
+            ["level", "total", "true_recall", "false_recall", "unknown_rate"],
+            level_rows,
+            ["left", "right", "right", "right", "right"],
+        ),
     ]
-    lines += [f"| {key} | {value} |" for key, value in rows]
     return "\n".join(lines)
 
 
@@ -303,6 +386,9 @@ def _cmd_evaluate(args) -> int:
         return 2
     try:
         scored = _merge_expected(items, args.expected)
+        scored = _filter_by_level(
+            scored, _normalize_levels(getattr(args, "level", None))
+        )
         backend = _TimeoutBackend(_StripBackend(_load_backend(args.backend)),
                                    args.timeout)
     except Exception as exc:
@@ -450,6 +536,9 @@ def _cmd_baselines(args) -> int:
         return 2
     try:
         scored = _merge_expected(items, args.expected)
+        scored = _filter_by_level(
+            scored, _normalize_levels(getattr(args, "level", None))
+        )
     except Exception as exc:
         print(f"error: cannot load expected sidecar: {exc}", file=sys.stderr)
         return 2
@@ -472,6 +561,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     evaluate.add_argument("--expected")
     evaluate.add_argument("--out")
+    evaluate.add_argument(
+        "--level", action="append", default=None, metavar="LEVEL",
+        help="only score items whose first tag is LEVEL; repeatable and "
+             "comma-separable (values accumulate, e.g. --level L0 --level L1)",
+    )
     evaluate.add_argument("--timeout", type=float, default=None,
                           help="optional per-item wall-clock timeout in seconds")
     evaluate.set_defaults(func=_cmd_evaluate)
@@ -487,6 +581,11 @@ def _build_parser() -> argparse.ArgumentParser:
     baselines.add_argument("--dataset", required=True)
     baselines.add_argument("--expected")
     baselines.add_argument("--out")
+    baselines.add_argument(
+        "--level", action="append", default=None, metavar="LEVEL",
+        help="only audit items whose first tag is LEVEL; repeatable and "
+             "comma-separable (values accumulate, e.g. --level L0 --level L1)",
+    )
     baselines.set_defaults(func=_cmd_baselines)
     return parser
 

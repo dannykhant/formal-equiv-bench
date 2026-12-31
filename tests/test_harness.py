@@ -200,8 +200,123 @@ def test_evaluate_probe_unknown_and_false(tmp_path, capsys):
     assert report["soundness_errors"]["invalid_witness"] == 0
     assert report["false_recall"] == 1.0
     summary = capsys.readouterr().out
-    assert "| backend | probe |" in summary
+    assert "| backend" in summary and "probe" in summary
     assert "unknown_rate" in summary
+
+
+def _summary_report():
+    return {
+        "backend": "probe",
+        "counts": {
+            "total": 3, "expected_true": 2, "expected_false": 1,
+            "verdict_true": 0, "verdict_false": 1, "verdict_unknown": 2,
+        },
+        "soundness_errors": {
+            "false_true": 0, "false_false": 0,
+            "invalid_witness": 0, "true_without_proof": 0,
+        },
+        "latency_sec": {"median": 0.5, "p95": 1.25},
+        "true_recall": 0.0,
+        "false_recall": 1.0,
+        "unknown_rate": 2 / 3,
+        "decided_accuracy": 1.0,
+        "total_tokens": 0,
+        "per_level": {
+            "L1": {"total": 1, "true_recall": 0.0,
+                   "false_recall": 1.0, "unknown_rate": 0.0},
+            "L0": {"total": 2, "true_recall": 0.0,
+                   "false_recall": 1.0, "unknown_rate": 1.0},
+        },
+    }
+
+
+def test_markdown_summary_splits_by_level_with_total_last():
+    summary = harness._markdown_summary(_summary_report())
+    assert "## By level" in summary
+    level_lines = [
+        ln for ln in summary.split("## By level", 1)[1].splitlines()
+        if ln.startswith("|")
+    ]
+    rows = [
+        [cell.strip() for cell in ln.strip().strip("|").split("|")]
+        for ln in level_lines[2:]
+    ]
+    assert [row[0] for row in rows] == ["L0", "L1", "total"]
+    assert rows[0] == ["L0", "2", "0.0000", "1.0000", "1.0000"]
+    assert rows[1] == ["L1", "1", "0.0000", "1.0000", "0.0000"]
+    assert rows[2] == ["total", "3", "0.0000", "1.0000", "0.6667"]
+
+
+def test_markdown_summary_pads_table_columns_evenly():
+    summary = harness._markdown_summary(_summary_report())
+    overall, by_level = summary.split("## By level", 1)
+    overall_lines = [ln for ln in overall.splitlines() if ln.startswith("|")]
+    level_lines = [ln for ln in by_level.splitlines() if ln.startswith("|")]
+    assert overall_lines and len({len(ln) for ln in overall_lines}) == 1
+    assert level_lines and len({len(ln) for ln in level_lines}) == 1
+
+
+def _level_item(item_id, level, expected=None, **kw):
+    item = make_item(item_id, expected, **kw)
+    item["tags"] = [level]
+    return item
+
+
+def _leveled_dataset(tmp_path):
+    return write_jsonl(tmp_path / "leveled.jsonl", [
+        _level_item("t0", "L0", "TRUE"),
+        _level_item("t1", "L1", "TRUE"),
+        _level_item("f2", "L2a", "FALSE", witness=VALID_WITNESS, **OFF_BY_ONE),
+    ])
+
+
+def test_evaluate_level_flag_accumulates_without_overwriting(tmp_path):
+    dataset = _leveled_dataset(tmp_path)
+
+    # Repeated flags accumulate: L0 and L1 are kept, L2a is excluded.
+    out1 = tmp_path / "r1.json"
+    assert harness.main([
+        "evaluate", "--dataset", str(dataset), "--backend", "probe",
+        "--out", str(out1), "--level", "L0", "--level", "L1",
+    ]) == 0
+    report1 = json.loads(out1.read_text(encoding="utf-8"))
+    assert report1["counts"]["total"] == 2
+    assert report1["counts"]["verdict_unknown"] == 2
+    assert sorted(report1["per_level"]) == ["L0", "L1"]
+
+    # Comma-separated values accumulate too, and nothing from the previous
+    # invocation leaks into this one.
+    out2 = tmp_path / "r2.json"
+    assert harness.main([
+        "evaluate", "--dataset", str(dataset), "--backend", "probe",
+        "--out", str(out2), "--level", "L0,L2a",
+    ]) == 0
+    report2 = json.loads(out2.read_text(encoding="utf-8"))
+    assert report2["counts"]["total"] == 2
+    assert report2["counts"]["verdict_false"] == 1
+    assert sorted(report2["per_level"]) == ["L0", "L2a"]
+
+    # No flag: every level is scored again (no carry-over between parses).
+    out3 = tmp_path / "r3.json"
+    assert harness.main([
+        "evaluate", "--dataset", str(dataset), "--backend", "probe",
+        "--out", str(out3),
+    ]) == 0
+    report3 = json.loads(out3.read_text(encoding="utf-8"))
+    assert report3["counts"]["total"] == 3
+
+
+def test_baselines_level_flag_accumulates_without_overwriting(tmp_path):
+    dataset = _leveled_dataset(tmp_path)
+    out = tmp_path / "baselines.json"
+    assert harness.main([
+        "baselines", "--dataset", str(dataset), "--out", str(out),
+        "--level", "L0", "--level", "L2a",
+    ]) == 0
+    audit = json.loads(out.read_text(encoding="utf-8"))
+    for name in ("always_true", "always_false", "syntactic_diff"):
+        assert audit[name]["counts"]["total"] == 2
+        assert sorted(audit[name]["per_level"]) == ["L0", "L2a"]
 
 
 def test_evaluate_syntactic_true_without_proof(tmp_path):

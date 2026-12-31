@@ -71,6 +71,9 @@ released files, run
 `uv run python scripts/build_dataset.py --out-dir results/rebuild-check` and
 compare the generated files with `data/`.
 
+`evaluate` and `baselines` accept a repeatable `--level LEVEL` filter
+(first tag per item; repeated and comma-separated values accumulate rather
+than overwrite, e.g. `--level L0 --level L1`).
 `evaluate` writes the machine-readable JSON report to `--out` (or stdout)
 and prints a human-readable Markdown summary table to stdout.
 Bad-schema datasets exit with code 2; `validate` exits 1 if any problem
