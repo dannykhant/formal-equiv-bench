@@ -85,28 +85,27 @@ is found.
 Every item carries a `tags` list whose first entry (`tags[0]`) is its
 **level**. Levels are grouping labels assigned when the curated pairs were
 created and preserved by the dataset builder; there is no finer formal
-criterion in this repo, so treat a level purely as the group an item is
-reported under. The built-in smoke pairs illustrate the rough progression:
-`L0` scalar control flow (clamp), `L1` a loop over a list (sum), `L2`
-conditional aggregation over a list (count positives), and `L3`
-deduplication/state (unique count). Curated HumanEval-derived rows use
-`L2a`/`L2b` sub-labels within `L2` (their exact assignment comes from
-curation upstream of this repo).
+criterion encoded in this repo beyond that grouping, so treat a level as the
+group an item is reported under.
 
-Item counts per level in the released dataset:
+| Level | Meaning (rough) | Illustrative smoke example | dev | test | core |
+|---|---|---|---:|---:|---:|
+| `L0` | simple scalar / straight-line control flow | `clamp(x, lo, hi)` — branching over ints | 24 | 21 | 45 |
+| `L1` | loop over a list / linear collection pass | `sum_list(nums)` — accumulate over a list | 15 | 14 | 29 |
+| `L2` | conditional aggregation over a list | `count_positive(nums)` — filter/count with a condition | 0 | 2 | 2 |
+| `L2a` | `L2` sub-group (curated HumanEval-derived) | — (curation-assigned; no finer in-repo criterion) | 23 | 25 | 48 |
+| `L2b` | `L2` sub-group (curated HumanEval-derived) | — (curation-assigned; no finer in-repo criterion) | 7 | 9 | 16 |
+| `L3` | deduplication / stateful tracking across elements | `dedup_count(nums)` — count uniques via seen-state | 3 | 3 | 6 |
+| **Total** |  |  | **72** | **74** | **146** |
 
-| Level | dev | test | core |
-|---|---:|---:|---:|
-| `L0` | 24 | 21 | 45 |
-| `L1` | 15 | 14 | 29 |
-| `L2` | 0 | 2 | 2 |
-| `L2a` | 23 | 25 | 48 |
-| `L2b` | 7 | 9 | 16 |
-| `L3` | 3 | 3 | 6 |
-| **Total** | **72** | **74** | **146** |
-
-(`L2` has no dev items: its only two items, the built-in smoke pair, landed
-in the test split.)
+Notes:
+- The smoke-pair examples show the intended progression (L0→L1→L2→L3); the
+  HumanEval-derived rows follow the same banding but their exact `L2a`/`L2b`
+  assignment comes from upstream curation, not a rule in this repo.
+- `L2` has no dev items: its only two items (the built-in smoke pair) landed in
+  the test split.
+- For per-item detail (signature, diff, witness), see
+  [`docs/test-cases.md`](docs/test-cases.md).
 
 Levels are used in three places:
 
