@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task.schema.json",
+  "title": "formal-equiv-bench task item",
+  "description": "One equivalence-checking task: two implementations (code_a reference, code_b candidate) of entry_point under signature/preconditions. Two variants: (1) labelled/dev variant carries 'expected' (TRUE=equivalent, FALSE=non-equivalent) and 'witness' (null for TRUE; a concrete counterexample {args, a, b} for FALSE). (2) unlabelled/test variant omits both 'expected' and 'witness' and carries only the level tag in 'tags' (length 1) to avoid label leakage; its labels live in core_test_expected.jsonl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "task_id", "entry_point", "tags", "signature", "preconditions", "code_a", "code_b"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "entry_point": {"type": "string", "minLength": 1},
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {"type": "string"},
+      "description": "tags[0] is the level (L0/L1/L2a/L2b/L2/L3). In labelled items tags[1] is 'equivalent' (TRUE), 'mutant' (FALSE from _neg ids), or 'adjudicated:<mutation|domain|genuine>' (FALSE _pos rows relabeled during curation)."
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["params", "return"],
+      "properties": {
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "type"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "type": {"type": "string", "minLength": 1, "pattern": "^(int|float|bool|str|(list|tuple|dict\\[str,)[a-z0-9_\\[\\],]+)$"}
+            }
+          }
+        },
+        "return": {"type": "string", "minLength": 1, "pattern": "^(int|float|bool|str|(list|tuple|dict\\[str,)[a-z0-9_\\[\\],]+)$"}
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Executable boolean expressions over parameter names; [] means the whole typed domain."
+    },
+    "code_a": {"type": "string", "minLength": 1},
+    "code_b": {"type": "string", "minLength": 1},
+    "expected": {"type": "string", "enum": ["TRUE", "FALSE"]},
+    "witness": {"$ref": "#/$defs/witness"}
+  },
+  "anyOf": [
+    {
+      "title": "labelled variant (dev file)",
+      "required": ["expected", "witness"]
+    },
+    {
+      "title": "unlabelled variant (test file)",
+      "not": {"anyOf": [{"required": ["expected"]}, {"required": ["witness"]}]},
+      "properties": {
+        "tags": {"maxItems": 1}
+      }
+    }
+  ],
+  "$defs": {
+    "witness": {
+      "description": "Concrete counterexample for FALSE items; null for TRUE items.",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["args", "a", "b"],
+          "properties": {
+            "args": {"type": "array"},
+            "a": {"$ref": "#/$defs/observable"},
+            "b": {"$ref": "#/$defs/observable"}
+          }
+        }
+      ]
+    },
+    "observable": {
+      "anyOf": [
+        {
+          "title": "returned normally",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "return", "args_after"],
+          "properties": {
+            "status": {"const": "ok"},
+            "return": true,
+            "args_after": {"type": "array"}
+          }
+        },
+        {
+          "title": "raised an exception",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "type", "args_after"],
+          "properties": {
+            "status": {"const": "exc"},
+            "type": {"type": "string", "minLength": 1},
+            "args_after": {"type": "array"}
+          }
+        }
+      ]
+    }
+  }
+}

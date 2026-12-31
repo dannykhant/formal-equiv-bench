@@ -1,0 +1,301 @@
+{
+  "counts": {
+    "by_expected": {
+      "FALSE": 73,
+      "TRUE": 73
+    },
+    "by_level": {
+      "L0": 45,
+      "L1": 29,
+      "L2": 2,
+      "L2a": 48,
+      "L2b": 16,
+      "L3": 6
+    },
+    "candidates": 212,
+    "core": 146,
+    "dev": 72,
+    "dropped_balance": 16,
+    "quarantined": 50,
+    "test": 74
+  },
+  "dropped": [
+    {
+      "id": "HumanEval/118_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/135_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/143_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/156_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/161_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/1_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/35_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/3_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/58_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/69_pos",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/6_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/70_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/71_neg",
+      "reason": "balance"
+    },
+    {
+      "id": "HumanEval/97_pos",
+      "reason": "balance"
+    },
+    {
+      "id": "L1_neg_sum_list_skip_first",
+      "reason": "balance"
+    },
+    {
+      "id": "L3_neg_dedup_count_raw",
+      "reason": "balance"
+    }
+  ],
+  "files": {
+    "core_dev.jsonl": "2314aa633ea60f4bb08098b025b02f294bbaff10e44600a042e1a2bb5016f1b7",
+    "core_test.jsonl": "1d2bfe2d38a54156683aeb46bbfe307dc0d6fe0f1b656591351eddb94c69834f",
+    "core_test_expected.jsonl": "128544cc0a154df48d6646ef735b54f60c938f3d11cf3ecb1ad84c833ad5e6af"
+  },
+  "quarantined": [
+    {
+      "id": "HumanEval/103_neg",
+      "reason": "return-type-mixed"
+    },
+    {
+      "id": "HumanEval/103_pos",
+      "reason": "return-type-mixed"
+    },
+    {
+      "id": "HumanEval/108_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/108_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/112_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/112_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/113_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/113_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/115_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/115_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/117_neg",
+      "reason": "return-type-undetermined"
+    },
+    {
+      "id": "HumanEval/117_pos",
+      "reason": "return-type-undetermined"
+    },
+    {
+      "id": "HumanEval/121_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/121_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/128_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/128_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/133_neg",
+      "reason": "no-witness-found"
+    },
+    {
+      "id": "HumanEval/136_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/136_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/148_neg",
+      "reason": "return-type-undetermined"
+    },
+    {
+      "id": "HumanEval/148_pos",
+      "reason": "return-type-undetermined"
+    },
+    {
+      "id": "HumanEval/150_neg",
+      "reason": "return-type-mixed"
+    },
+    {
+      "id": "HumanEval/151_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/151_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/152_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/152_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/153_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/153_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/163_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/17_pos",
+      "reason": "unformalizable-domain"
+    },
+    {
+      "id": "HumanEval/19_neg",
+      "reason": "no-witness-found"
+    },
+    {
+      "id": "HumanEval/34_neg",
+      "reason": "return-type-mixed"
+    },
+    {
+      "id": "HumanEval/45_neg",
+      "reason": "no-witness-found"
+    },
+    {
+      "id": "HumanEval/49_neg",
+      "reason": "no-witness-found"
+    },
+    {
+      "id": "HumanEval/51_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/51_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/56_neg",
+      "reason": "return-type-mixed"
+    },
+    {
+      "id": "HumanEval/66_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/66_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/68_neg",
+      "reason": "return-type-mixed"
+    },
+    {
+      "id": "HumanEval/78_pos",
+      "reason": "unformalizable-domain"
+    },
+    {
+      "id": "HumanEval/87_neg",
+      "reason": "return-type-undetermined"
+    },
+    {
+      "id": "HumanEval/87_pos",
+      "reason": "return-type-undetermined"
+    },
+    {
+      "id": "HumanEval/90_neg",
+      "reason": "return-type-mixed"
+    },
+    {
+      "id": "HumanEval/90_pos",
+      "reason": "return-type-mixed"
+    },
+    {
+      "id": "HumanEval/93_neg",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/93_pos",
+      "reason": "type-mismatch"
+    },
+    {
+      "id": "HumanEval/97_neg",
+      "reason": "no-witness-found"
+    },
+    {
+      "id": "HumanEval/99_neg",
+      "reason": "return-type-undetermined"
+    },
+    {
+      "id": "HumanEval/99_pos",
+      "reason": "return-type-undetermined"
+    }
+  ],
+  "seed": 20261230,
+  "source": {
+    "builtin_rows": 8,
+    "jsonl_rows": 204
+  },
+  "standard_version": 1
+}

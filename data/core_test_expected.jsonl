@@ -1,0 +1,74 @@
+{"expected": "TRUE", "id": "HumanEval/104_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/105_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/107_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/110_pos", "witness": {"a": {"args_after": [[1], [0]], "return": "YES", "status": "ok"}, "args": [[1], [0]], "b": {"args_after": [[0], [1]], "return": "YES", "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/111_neg", "witness": {"a": {"args_after": [""], "return": {}, "status": "ok"}, "args": [""], "b": {"args_after": [""], "return": {"": 1}, "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/111_pos", "witness": {"a": {"args_after": ["hello"], "return": {"hello": 1}, "status": "ok"}, "args": ["hello"], "b": {"args_after": ["hello"], "return": {"l": 2}, "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/114_neg", "witness": {"a": {"args_after": [[3, 1, 2]], "return": 1, "status": "ok"}, "args": [[3, 1, 2]], "b": {"args_after": [[3, 1, 2]], "return": 3, "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/116_neg", "witness": {"a": {"args_after": [[3, 1, 2]], "return": [1, 2, 3], "status": "ok"}, "args": [[3, 1, 2]], "b": {"args_after": [[1, 2, 3]], "return": [1, 2, 3], "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/11_neg", "witness": {"a": {"args_after": ["", ""], "return": "", "status": "ok"}, "args": ["", ""], "b": {"args_after": ["", ""], "status": "exc", "type": "ValueError"}}}
+{"expected": "TRUE", "id": "HumanEval/11_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/120_neg", "witness": {"a": {"args_after": [[1, 2, 3], 0], "return": [], "status": "ok"}, "args": [[1, 2, 3], 0], "b": {"args_after": [[3, 2, 1], 0], "return": [], "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/123_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/127_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/130_neg", "witness": {"a": {"args_after": [0], "return": [1], "status": "ok"}, "args": [0], "b": {"args_after": [0], "return": [], "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/130_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/135_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/13_neg", "witness": {"a": {"args_after": [1, 2], "return": 1, "status": "ok"}, "args": [1, 2], "b": {"args_after": [1, 2], "return": 2, "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/141_neg", "witness": {"a": {"args_after": ["test1.txt"], "return": "Yes", "status": "ok"}, "args": ["test1.txt"], "b": {"args_after": ["test1.txt"], "return": "No", "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/141_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/146_neg", "witness": {"a": {"args_after": [[-15]], "return": 0, "status": "ok"}, "args": [[-15]], "b": {"args_after": [[-15]], "return": 1, "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/146_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/150_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/156_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/157_neg", "witness": {"a": {"args_after": [3, 4, 5], "return": true, "status": "ok"}, "args": [3, 4, 5], "b": {"args_after": [3, 4, 5], "return": false, "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/157_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/159_neg", "witness": {"a": {"args_after": [1, 0, 0], "return": [1, 0], "status": "ok"}, "args": [1, 0, 0], "b": {"args_after": [1, 0, 0], "return": [0, 1], "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/159_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/17_neg", "witness": {"a": {"args_after": ["a"], "status": "exc", "type": "KeyError"}, "args": ["a"], "b": {"args_after": ["a"], "return": [], "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/1_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/21_neg", "witness": {"a": {"args_after": [[0.0]], "status": "exc", "type": "ZeroDivisionError"}, "args": [[0.0]], "b": {"args_after": [[0.0]], "return": [0.75, 0.25], "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/25_neg", "witness": {"a": {"args_after": [2], "return": [2], "status": "ok"}, "args": [2], "b": {"args_after": [2], "return": [2, 2], "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/25_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/26_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/2_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/31_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/33_neg", "witness": {"a": {"args_after": [[1, 2, 3]], "return": [1, 2, 3], "status": "ok"}, "args": [[1, 2, 3]], "b": {"args_after": [[1, 2, 3]], "return": [1, 2, 1], "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/34_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/35_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/36_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/41_neg", "witness": {"a": {"args_after": [1], "return": 1, "status": "ok"}, "args": [1], "b": {"args_after": [1], "return": -1, "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/41_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/42_pos", "witness": {"a": {"args_after": [[0]], "return": [1], "status": "ok"}, "args": [[0]], "b": {"args_after": [[1]], "return": [1], "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/43_neg", "witness": {"a": {"args_after": [[10, -5, 0, 7]], "return": false, "status": "ok"}, "args": [[10, -5, 0, 7]], "b": {"args_after": [[10, -5, 0, 7]], "return": true, "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/44_neg", "witness": {"a": {"args_after": [-1, 0], "return": "", "status": "ok"}, "args": [-1, 0], "b": {"args_after": [-1, 0], "status": "exc", "type": "ValueError"}}}
+{"expected": "FALSE", "id": "HumanEval/4_neg", "witness": {"a": {"args_after": [[0.0]], "return": 0.0, "status": "ok"}, "args": [[0.0]], "b": {"args_after": [[0.0]], "return": -1.0, "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/50_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/53_neg", "witness": {"a": {"args_after": [0, 1], "return": 1, "status": "ok"}, "args": [0, 1], "b": {"args_after": [0, 1], "return": -1, "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/59_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/5_neg", "witness": {"a": {"args_after": [[5, 5, 5], 0], "return": [5, 0, 5, 0, 5], "status": "ok"}, "args": [[5, 5, 5], 0], "b": {"args_after": [[5, 5, 5], 0], "return": [5, 5, 5], "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/61_neg", "witness": {"a": {"args_after": [""], "return": true, "status": "ok"}, "args": [""], "b": {"args_after": [""], "return": false, "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/61_pos", "witness": {"a": {"args_after": ["a"], "return": false, "status": "ok"}, "args": ["a"], "b": {"args_after": ["a"], "return": true, "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/64_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/65_neg", "witness": {"a": {"args_after": [-1, 2], "return": "-1", "status": "ok"}, "args": [-1, 2], "b": {"args_after": [-1, 2], "return": "1-", "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/65_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/67_neg", "witness": {"a": {"args_after": ["apple", 0], "return": 0, "status": "ok"}, "args": ["apple", 0], "b": {"args_after": ["apple", 0], "status": "exc", "type": "TypeError"}}}
+{"expected": "TRUE", "id": "HumanEval/68_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/6_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/70_pos", "witness": null}
+{"expected": "TRUE", "id": "HumanEval/71_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/77_neg", "witness": {"a": {"args_after": [8], "return": true, "status": "ok"}, "args": [8], "b": {"args_after": [8], "return": false, "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/79_neg", "witness": {"a": {"args_after": [0], "return": "db0db", "status": "ok"}, "args": [0], "b": {"args_after": [0], "return": "dbdb", "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/81_neg", "witness": {"a": {"args_after": [[0.0]], "return": ["E"], "status": "ok"}, "args": [[0.0]], "b": {"args_after": [[0.0]], "return": [], "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/86_neg", "witness": {"a": {"args_after": [" "], "return": " ", "status": "ok"}, "args": [" "], "b": {"args_after": [" "], "return": "", "status": "ok"}}}
+{"expected": "FALSE", "id": "HumanEval/89_neg", "witness": {"a": {"args_after": ["a"], "return": "e", "status": "ok"}, "args": ["a"], "b": {"args_after": ["a"], "return": "a", "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/89_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/8_neg", "witness": {"a": {"args_after": [[0]], "return": [0, 0], "status": "ok"}, "args": [[0]], "b": {"args_after": [[0]], "return": [1, 0], "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/8_pos", "witness": null}
+{"expected": "FALSE", "id": "HumanEval/96_neg", "witness": {"a": {"args_after": [2], "return": [], "status": "ok"}, "args": [2], "b": {"args_after": [2], "return": [2, 3], "status": "ok"}}}
+{"expected": "TRUE", "id": "HumanEval/9_pos", "witness": null}
+{"expected": "FALSE", "id": "L0_neg_clamp_off_by_one", "witness": {"a": {"args_after": [0, 0, -1], "return": -1, "status": "ok"}, "args": [0, 0, -1], "b": {"args_after": [0, 0, -1], "return": -2, "status": "ok"}}}
+{"expected": "TRUE", "id": "L0_pos_clamp", "witness": null}
+{"expected": "TRUE", "id": "L1_pos_sum_list", "witness": null}
+{"expected": "FALSE", "id": "L2_neg_count_nonnegative", "witness": {"a": {"args_after": [[0]], "return": 0, "status": "ok"}, "args": [[0]], "b": {"args_after": [[0]], "return": 1, "status": "ok"}}}
+{"expected": "TRUE", "id": "L2_pos_count_positive", "witness": null}
