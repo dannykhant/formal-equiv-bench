@@ -303,58 +303,92 @@ def _markdown_table(headers, rows, aligns) -> str:
     return "\n".join(lines)
 
 
+def _pct(x: float) -> str:
+    return f"{x * 100:.1f}%"
+
+
+def _f3(x: float) -> str:
+    return f"{x:.3f}"
+
+
 def _markdown_summary(report) -> str:
     counts = report["counts"]
     errors = report["soundness_errors"]
     latency = report["latency_sec"]
+    total = counts["total"]
+    decided = counts["verdict_true"] + counts["verdict_false"]
+    precision = report.get("precision", report.get("decided_accuracy", 0.0))
+    solve_rate = report.get("solve_rate", (decided / total) if total else 0.0)
+    f1 = report.get("f1", 0.0)
+    verif_recall = report.get("verification_recall", report.get("true_recall", 0.0))
+    refut_recall = report.get("refutation_recall", report.get("false_recall", 0.0))
+    abstention = report.get("abstention", report.get("unknown_rate", 0.0))
+
     rows = [
-        ("backend", report["backend"]),
-        ("total", counts["total"]),
-        ("expected_true", counts["expected_true"]),
-        ("expected_false", counts["expected_false"]),
-        ("verdict_true", counts["verdict_true"]),
-        ("verdict_false", counts["verdict_false"]),
-        ("verdict_unknown", counts["verdict_unknown"]),
-        ("false_true", errors["false_true"]),
-        ("false_false", errors["false_false"]),
-        ("invalid_witness", errors["invalid_witness"]),
-        ("true_without_proof", errors["true_without_proof"]),
-        ("true_recall", f"{report['true_recall']:.4f}"),
-        ("false_recall", f"{report['false_recall']:.4f}"),
-        ("unknown_rate", f"{report['unknown_rate']:.4f}"),
-        ("decided_accuracy", f"{report['decided_accuracy']:.4f}"),
-        ("latency_median_sec", f"{latency['median']:.6f}"),
-        ("latency_p95_sec", f"{latency['p95']:.6f}"),
-        ("total_tokens", report["total_tokens"]),
+        ("Backend", report["backend"]),
+        ("Total", total),
+        ("Verified", counts["verdict_true"]),
+        ("Refuted", counts["verdict_false"]),
+        ("Abstained", counts["verdict_unknown"]),
+        ("Solve Rate", _pct(solve_rate)),
+        ("Precision", _pct(precision)),
+        ("Verification Recall", _pct(verif_recall)),
+        ("Refutation Recall", _pct(refut_recall)),
+        ("F1", _f3(f1)),
+        ("Abstention", _pct(abstention)),
+        ("Median Latency (s)", f"{latency['median']:.2f}"),
+        ("Total Tokens", report["total_tokens"]),
+        ("Soundness FALSE->TRUE", errors["false_true"]),
+        ("Soundness FALSE->FALSE(invalid)", errors["false_false"]),
+        ("Invalid Witness", errors["invalid_witness"]),
+        ("TRUE w/o Proof", errors["true_without_proof"]),
     ]
-    level_rows = [
-        [
-            level,
+
+    def _level_row(label, stats):
+        return [
+            label,
             stats["total"],
-            f"{stats['true_recall']:.4f}",
-            f"{stats['false_recall']:.4f}",
-            f"{stats['unknown_rate']:.4f}",
+            stats.get("verified", 0),
+            stats.get("refuted", 0),
+            stats.get("abstained", 0),
+            _pct(stats.get("solve_rate", 0.0)),
+            _pct(stats.get("precision", 0.0)),
+            _pct(stats.get("verification_recall", stats.get("true_recall", 0.0))),
+            _pct(stats.get("refutation_recall", stats.get("false_recall", 0.0))),
+            _f3(stats.get("f1", 0.0)),
         ]
+
+    level_rows = [
+        _level_row(level, stats)
         for level, stats in sorted((report.get("per_level") or {}).items())
     ]
-    level_rows.append([
-        "total",
-        counts["total"],
-        f"{report['true_recall']:.4f}",
-        f"{report['false_recall']:.4f}",
-        f"{report['unknown_rate']:.4f}",
-    ])
+    total_stats = {
+        "total": total,
+        "verified": counts["verdict_true"],
+        "refuted": counts["verdict_false"],
+        "abstained": counts["verdict_unknown"],
+        "solve_rate": solve_rate,
+        "precision": precision,
+        "verification_recall": verif_recall,
+        "refutation_recall": refut_recall,
+        "f1": f1,
+    }
+    level_rows.append(_level_row("total", total_stats))
+
     lines = [
         "# formal-equiv-bench evaluation",
         "",
-        _markdown_table(["metric", "value"], rows, ["left", "right"]),
+        _markdown_table(["Metric", "Value"], rows, ["left", "right"]),
         "",
         "## By level",
         "",
         _markdown_table(
-            ["level", "total", "true_recall", "false_recall", "unknown_rate"],
+            [
+                "level", "total", "verified", "refuted", "abstained",
+                "solve_rate", "precision", "verif_recall", "refut_recall", "f1",
+            ],
             level_rows,
-            ["left", "right", "right", "right", "right"],
+            ["left", "right", "right", "right", "right", "right", "right", "right", "right", "right"],
         ),
     ]
     return "\n".join(lines)

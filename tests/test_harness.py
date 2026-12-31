@@ -200,8 +200,11 @@ def test_evaluate_probe_unknown_and_false(tmp_path, capsys):
     assert report["soundness_errors"]["invalid_witness"] == 0
     assert report["false_recall"] == 1.0
     summary = capsys.readouterr().out
-    assert "| backend" in summary and "probe" in summary
-    assert "unknown_rate" in summary
+    assert "| Backend" in summary and "probe" in summary
+    assert "Verification Recall" in summary
+    assert "Refutation Recall" in summary
+    assert "Solve Rate" in summary
+    assert "F1" in summary
 
 
 def _summary_report():
@@ -220,12 +223,22 @@ def _summary_report():
         "false_recall": 1.0,
         "unknown_rate": 2 / 3,
         "decided_accuracy": 1.0,
+        "precision": 1.0,
+        "solve_rate": 1 / 3,
+        "f1": 0.5,
+        "verification_recall": 0.0,
+        "refutation_recall": 1.0,
+        "abstention": 2 / 3,
         "total_tokens": 0,
         "per_level": {
-            "L1": {"total": 1, "true_recall": 0.0,
-                   "false_recall": 1.0, "unknown_rate": 0.0},
-            "L0": {"total": 2, "true_recall": 0.0,
-                   "false_recall": 1.0, "unknown_rate": 1.0},
+            "L1": {"total": 1, "verified": 0, "refuted": 1, "abstained": 0,
+                   "true_recall": 0.0, "false_recall": 1.0, "unknown_rate": 0.0,
+                   "precision": 1.0, "solve_rate": 1.0, "f1": 1.0,
+                   "verification_recall": 0.0, "refutation_recall": 1.0, "abstention": 0.0},
+            "L0": {"total": 2, "verified": 0, "refuted": 0, "abstained": 2,
+                   "true_recall": 0.0, "false_recall": 0.0, "unknown_rate": 1.0,
+                   "precision": 0.0, "solve_rate": 0.0, "f1": 0.0,
+                   "verification_recall": 0.0, "refutation_recall": 0.0, "abstention": 1.0},
         },
     }
 
@@ -242,9 +255,9 @@ def test_markdown_summary_splits_by_level_with_total_last():
         for ln in level_lines[2:]
     ]
     assert [row[0] for row in rows] == ["L0", "L1", "total"]
-    assert rows[0] == ["L0", "2", "0.0000", "1.0000", "1.0000"]
-    assert rows[1] == ["L1", "1", "0.0000", "1.0000", "0.0000"]
-    assert rows[2] == ["total", "3", "0.0000", "1.0000", "0.6667"]
+    assert rows[0] == ["L0", "2", "0", "0", "2", "0.0%", "0.0%", "0.0%", "0.0%", "0.000"]
+    assert rows[1] == ["L1", "1", "0", "1", "0", "100.0%", "100.0%", "0.0%", "100.0%", "1.000"]
+    assert rows[2] == ["total", "3", "0", "1", "2", "33.3%", "100.0%", "0.0%", "100.0%", "0.500"]
 
 
 def test_markdown_summary_pads_table_columns_evenly():

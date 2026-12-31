@@ -131,7 +131,19 @@ def test_per_level_and_records():
     )
     per_level = report["per_level"]
     assert per_level["L1"] == {
-        "total": 4, "true_recall": 1.0, "false_recall": 0.5, "unknown_rate": 0.0,
+        "total": 4,
+        "verified": 2,
+        "refuted": 2,
+        "abstained": 0,
+        "true_recall": 1.0,
+        "false_recall": 0.5,
+        "unknown_rate": 0.0,
+        "precision": 0.75,
+        "solve_rate": 1.0,
+        "f1": 2 * 0.75 * 1.0 / (0.75 + 1.0),
+        "verification_recall": 1.0,
+        "refutation_recall": 0.5,
+        "abstention": 0.0,
     }
     assert per_level["L2"]["total"] == 3
     assert per_level["L2"]["true_recall"] == 0.0

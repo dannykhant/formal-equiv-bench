@@ -254,12 +254,40 @@ def evaluate_backend(items, backend, *, expected_of=lambda it: it["expected"],
             if e == "FALSE" and v == "FALSE" and w
         )
         unknowns = sum(1 for _e, v, _w in rows if v == "UNKNOWN")
+        decided_n = t_total - unknowns
+        # correct decided: TRUE->TRUE, or FALSE->FALSE with valid witness
+        decided_correct_n = sum(
+            1 for e, v, w in rows
+            if (v == "TRUE" and e == "TRUE") or (v == "FALSE" and e == "FALSE" and w)
+        )
+        precision_v = (decided_correct_n / decided_n) if decided_n else 0.0
+        solve_rate_v = (decided_n / t_total) if t_total else 0.0
+        f1_v = (2 * precision_v * solve_rate_v / (precision_v + solve_rate_v)) if (precision_v + solve_rate_v) else 0.0
+        true_recall_v = (t_hits / t_true) if t_true else 0.0
+        false_recall_v = (f_hits / t_false) if t_false else 0.0
+        unknown_rate_v = (unknowns / t_total) if t_total else 0.0
         return {
             "total": t_total,
-            "true_recall": (t_hits / t_true) if t_true else 0.0,
-            "false_recall": (f_hits / t_false) if t_false else 0.0,
-            "unknown_rate": (unknowns / t_total) if t_total else 0.0,
+            "verified": sum(1 for _e, v, _w in rows if v == "TRUE"),
+            "refuted": sum(1 for _e, v, _w in rows if v == "FALSE"),
+            "abstained": unknowns,
+            "true_recall": true_recall_v,
+            "false_recall": false_recall_v,
+            "unknown_rate": unknown_rate_v,
+            "precision": precision_v,
+            "solve_rate": solve_rate_v,
+            "f1": f1_v,
+            "verification_recall": true_recall_v,
+            "refutation_recall": false_recall_v,
+            "abstention": unknown_rate_v,
         }
+
+    precision = (decided_correct / decided) if decided else 0.0
+    solve_rate = (decided / total) if total else 0.0
+    f1 = (2 * precision * solve_rate / (precision + solve_rate)) if (precision + solve_rate) else 0.0
+    true_recall = (true_hits / exp_true) if exp_true else 0.0
+    false_recall = (false_hits / exp_false) if exp_false else 0.0
+    unknown_rate = (counts["verdict_unknown"] / total) if total else 0.0
 
     return {
         "backend": backend_name,
@@ -271,10 +299,18 @@ def evaluate_backend(items, backend, *, expected_of=lambda it: it["expected"],
             "true_without_proof": true_without_proof,
             "unsupported_true": true_without_proof,
         },
-        "true_recall": (true_hits / exp_true) if exp_true else 0.0,
-        "false_recall": (false_hits / exp_false) if exp_false else 0.0,
-        "unknown_rate": (counts["verdict_unknown"] / total) if total else 0.0,
-        "decided_accuracy": (decided_correct / decided) if decided else 0.0,
+        # canonical names
+        "true_recall": true_recall,
+        "false_recall": false_recall,
+        "unknown_rate": unknown_rate,
+        "decided_accuracy": precision,
+        # display-friendly aliases (same semantics)
+        "precision": precision,
+        "solve_rate": solve_rate,
+        "f1": f1,
+        "verification_recall": true_recall,
+        "refutation_recall": false_recall,
+        "abstention": unknown_rate,
         "latency_sec": {
             "median": float(statistics.median(latencies)) if latencies else 0.0,
             "p95": _p95(latencies),
